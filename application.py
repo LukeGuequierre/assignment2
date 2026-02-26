@@ -92,7 +92,9 @@ def city_status():
             break
 
     op['name'] = city_details.name
-    # Assignment2 TODO: Add month, year, params to op
+    op['month'] = city_details.month
+    op['year'] = city_details.year
+    op['params'] = city_details.params
     app.logger.info(op)
     return json.dumps(op)
 
@@ -111,7 +113,7 @@ def addcity():
     user_cities = in_mem_cities
     return render_template('welcome.html',
             welcome_message = "Personal Weather Portal - Admin Panel",
-            status_string="Assignment2 TODO: status message 3",
+            status_string="Registered city '{}'".format(city_name),
             cities=user_cities,
             name=username,
             addButton_style="display:inline;",
@@ -131,26 +133,28 @@ def registercity():
 
     city_name = request.args.get('city_name').strip()
 
-    # Assignment2 TODO:
-    # Parse year and month
-    #app.logger.info("City:" + city_name + " Year:" + year + " Month:" + month)
- 
-    user_weather_params = [] 
+    month = request.args.get('month').strip()
+    year = request.args.get('year').strip()
+    app.logger.info("City:" + city_name + " Year:" + year + " Month:" + month)
+
+    user_weather_params = []
     if 'max_temp' in request.args:
         user_weather_params.append('TMAX')
-
-    # Assignment2 TODO:
-    # Parse and save min_temp, precipitation, snow
+    if 'min_temp' in request.args:
+        user_weather_params.append('TMIN')
+    if 'precipitation' in request.args:
+        user_weather_params.append('PRCP')
+    if 'snow' in request.args:
+        user_weather_params.append('SNOW')
 
     app.logger.info(user_weather_params)
-
 
     my_cities = []
     if username in in_mem_user_cities:
         my_cities = in_mem_user_cities[username]
     for c in in_mem_cities:
         if c.name == city_name:
-            city_details = CityDetails(name=city_name,year=year, month=month, params=user_weather_params)
+            city_details = CityDetails(name=city_name, year=year, month=month, params=user_weather_params)
             my_cities.append(city_details)
     in_mem_user_cities[username] = my_cities
 
@@ -164,9 +168,10 @@ def registercity():
                 welcome_message = "Personal Weather Portal",
                 cities=my_cities,
                 name=username,
-                status_string="Assignment2 TODO: status message 1 ",
+                status_string="Registered city '{}'".format(city_name),
                 addButton_style="display:none;",
-                addCityForm_style="display:none;",                
+                addCityForm_style="display:none;",
+                regButton_style="display:inline;",
                 regForm_style="display:none;",
                 status_style="display:block;")
     else:
@@ -174,14 +179,15 @@ def registercity():
                 cities=my_cities,
                 welcome_message = "Personal Weather Portal",
                 name=username,
-                status_string="Assignment2 TODO: status message 2 ",
+                status_string="Weather data for city '{}' not available".format(city_name),
                 addButton_style="display:none;",
                 addCityForm_style="display:none;",
+                regButton_style="display:inline;",
                 regForm_style="display:none;",
                 status_style="display:block;")
 
 
-@app.route("/logout",methods=['GET'])
+@app.route("/logout", methods=['GET'])
 def logout():
     app.logger.info("Logout called.")
     session.pop('username', None)
@@ -217,18 +223,34 @@ def index():
     return render_template('index.html')
 
 
-# Assignment2 TODO: Add route for "/adminlogin"
-# This should be the action of the admin form submission
-# Use the login() method for reference
+@app.route("/admin", methods=['GET'])
+def admin():
+    return render_template('adminindex.html')
 
 
-# Assignment2 TODO: Add route and method for "/admin" path
-# This should respond with adminindex.html
-# Use the index() method for reference.
+
+@app.route("/adminlogin", methods=['POST'])
+def adminlogin():
+    username = request.form['username'].strip()
+    password = request.form['password'].strip()
+    app.logger.info("Admin Username:%s", username)
+    app.logger.info("Admin Password:%s", password)
+
+    session['username'] = username
+
+    return render_template('welcome.html',
+            welcome_message = "Personal Weather Portal - Admin Panel",
+            cities=in_mem_cities,
+            name=username,
+            addButton_style="display:inline;",
+            addCityForm_style="display:none;",
+            regButton_style="display:none;",
+            regForm_style="display:none;",
+            status_style="display:none;")
 
 
 if __name__ == "__main__":
 
     app.debug = False
     app.logger.info('Portal started...')
-    app.run(host='0.0.0.0', port=5009) 
+    app.run(host='0.0.0.0', port=5009)

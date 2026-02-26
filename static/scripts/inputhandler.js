@@ -27,6 +27,36 @@ function get_city_status(city) {
 	 }
          // Assignment2 TODO:
 	 // Add rows for month, year, params
+     if ('month' in fieldData) {
+	 	monthTD = document.createElement("td");
+	 	monthTD.innerHTML = "month";
+	 	monthValTD = document.createElement("td");
+	 	monthValTD.innerHTML = fieldData['month'];
+	 	monthRow = document.createElement("tr");
+	 	monthRow.appendChild(monthTD)
+	 	monthRow.appendChild(monthValTD);
+	 	fieldTable.appendChild(monthRow);
+	 }
+	 if ('year' in fieldData) {
+	 	yearTD = document.createElement("td");
+	 	yearTD.innerHTML = "year";
+	 	yearValTD = document.createElement("td");
+	 	yearValTD.innerHTML = fieldData['year'];
+	 	yearRow = document.createElement("tr");
+	 	yearRow.appendChild(yearTD)
+	 	yearRow.appendChild(yearValTD);
+	 	fieldTable.appendChild(yearRow);
+	 }
+       if ('params' in fieldData) {
+	 	paramsTD = document.createElement("td");
+	 	paramsTD.innerHTML = "params";
+	 	paramsValTD = document.createElement("td");
+	 	paramsValTD.innerHTML = Array.isArray(fieldData['params']) ? fieldData['params'].join(', ') : fieldData['params'];
+	 	paramsRow = document.createElement("tr");
+	 	paramsRow.appendChild(paramsTD)
+	 	paramsRow.appendChild(paramsValTD);
+	 	fieldTable.appendChild(paramsRow);
+	 }
          outputImg.appendChild(fieldTable);
 
          // Show the image
